@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build output
+out/
+
+# Packaged extensions
+*.vsix
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE (project-specific, not extension source)
+.claude/orchestrator/
+.versus/
+
+# Environment
+.env
+
+# Versus Cursor — local only
+# Spike logs: raw Cursor hook payloads (contain the account e-mail and local paths)
+spike/.spike/
+# Generated spike fixture (node -e one-liner in spike/ROTEIRO-0.2.md)
+spike/big/
+# Verbatim copies of Cursor's documentation (third-party content; sources listed in docs/README.md)
+docs/cursor/
+docs/openvsx-publishing.md
+# Manual test projects for the IDE walkthrough
+teste-ide/
+teste-stop/

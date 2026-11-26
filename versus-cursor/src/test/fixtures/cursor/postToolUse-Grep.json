@@ -1,0 +1,22 @@
+{
+  "conversation_id": "874ea2d3-307c-4ed3-97b6-6aa6164a5a65",
+  "generation_id": "2dd87e45-dcec-44c0-9453-1f352bfed8ee",
+  "model": "grok-4.7",
+  "tool_name": "Grep",
+  "tool_input": {
+    "pattern": "value",
+    "file_path": "/workspace/project/src",
+    "output_mode": "content"
+  },
+  "tool_output": "{\"pattern\":\"value\",\"success\":true}",
+  "duration": 15.192,
+  "tool_use_id": "call-10f3596f-8ed7-4ee7-a9e2-c3c3299617b0-13\nfc_8694ca4f-4b3c-47da-9913-36c19e583f91_0",
+  "session_id": "874ea2d3-307c-4ed3-97b6-6aa6164a5a65",
+  "hook_event_name": "postToolUse",
+  "cursor_version": "3.32.4",
+  "workspace_roots": [
+    "/workspace/project"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": "/home/user/.cursor/projects/workspace-project/agent-transcripts/874ea2d3-307c-4ed3-97b6-6aa6164a5a65/874ea2d3-307c-4ed3-97b6-6aa6164a5a65.jsonl"
+}

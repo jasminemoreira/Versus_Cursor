@@ -1,0 +1,19 @@
+{
+  "conversation_id": "874ea2d3-307c-4ed3-97b6-6aa6164a5a65",
+  "generation_id": "0a1bddc7-2aff-4050-bd35-9ef00ce57256",
+  "model": "grok-4.7",
+  "tool_name": "Write",
+  "tool_input": {
+    "file_path": "/workspace/project/src/app.ts",
+    "content": "export const value = 2;\n"
+  },
+  "tool_use_id": "call-ff39bf3c-5e24-4a10-9f81-877474d00213-4\nfc_55bbe051-27b1-9a09-8b0d-82580c1207bd_0",
+  "session_id": "874ea2d3-307c-4ed3-97b6-6aa6164a5a65",
+  "hook_event_name": "preToolUse",
+  "cursor_version": "3.32.4",
+  "workspace_roots": [
+    "/workspace/project"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": "/home/user/.cursor/projects/workspace-project/agent-transcripts/874ea2d3-307c-4ed3-97b6-6aa6164a5a65/874ea2d3-307c-4ed3-97b6-6aa6164a5a65.jsonl"
+}

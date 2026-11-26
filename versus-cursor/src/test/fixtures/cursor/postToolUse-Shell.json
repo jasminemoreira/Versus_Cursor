@@ -1,0 +1,23 @@
+{
+  "conversation_id": "874ea2d3-307c-4ed3-97b6-6aa6164a5a65",
+  "generation_id": "f1cd13c4-10bd-4dc1-85e3-cadfb6d252b5",
+  "model": "grok-4.7",
+  "tool_name": "Shell",
+  "tool_input": {
+    "command": "echo ola-spike",
+    "cwd": "",
+    "timeout": 30000
+  },
+  "tool_output": "{\"output\":\"ola-spike\\n\",\"exitCode\":0}",
+  "duration": 444.829,
+  "tool_use_id": "2a908ee1-a5d4-464d-a776-07043b9b9e03",
+  "cwd": "",
+  "session_id": "874ea2d3-307c-4ed3-97b6-6aa6164a5a65",
+  "hook_event_name": "postToolUse",
+  "cursor_version": "3.32.4",
+  "workspace_roots": [
+    "/workspace/project"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": "/home/user/.cursor/projects/workspace-project/agent-transcripts/874ea2d3-307c-4ed3-97b6-6aa6164a5a65/874ea2d3-307c-4ed3-97b6-6aa6164a5a65.jsonl"
+}

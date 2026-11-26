@@ -1,0 +1,19 @@
+{
+  "conversation_id": "adce7f3c-8dfa-49e4-890a-bf653633daa9",
+  "generation_id": "ee84b3ee-2f2d-4631-baf4-f849ccfd02b9",
+  "model": "grok-4.7",
+  "tool_name": "Write",
+  "tool_input": {
+    "file_path": "/workspace/project/src/blocked/gate.ts",
+    "content": "export const x = 1;\n"
+  },
+  "tool_use_id": "call-ac51d598-2a73-43c1-90a0-e67e13732137-0\nfc_c9bfe369-073d-90dd-b8e4-822f7ce94c96_0",
+  "session_id": "adce7f3c-8dfa-49e4-890a-bf653633daa9",
+  "hook_event_name": "preToolUse",
+  "cursor_version": "3.32.4",
+  "workspace_roots": [
+    "/workspace/project"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": null
+}

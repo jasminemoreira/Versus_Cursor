@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "versus-spike": {
+      "command": "node",
+      "args": ["${workspaceFolder}/.cursor/mcp-spike/server.mjs"]
+    }
+  }
+}

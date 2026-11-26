@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart":         [{ "command": "node .cursor/hooks/spike-hook.mjs sessionStart cursor" }],
+    "sessionEnd":           [{ "command": "node .cursor/hooks/spike-hook.mjs sessionEnd cursor" }],
+    "beforeSubmitPrompt":   [{ "command": "node .cursor/hooks/spike-hook.mjs beforeSubmitPrompt cursor" }],
+    "preToolUse":           [{ "command": "node .cursor/hooks/spike-hook.mjs preToolUse cursor" }],
+    "postToolUse":          [{ "command": "node .cursor/hooks/spike-hook.mjs postToolUse cursor" }],
+    "postToolUseFailure":   [{ "command": "node .cursor/hooks/spike-hook.mjs postToolUseFailure cursor" }],
+    "beforeShellExecution": [{ "command": "node .cursor/hooks/spike-hook.mjs beforeShellExecution cursor" }],
+    "afterShellExecution":  [{ "command": "node .cursor/hooks/spike-hook.mjs afterShellExecution cursor" }],
+    "beforeMCPExecution":   [{ "command": "node .cursor/hooks/spike-hook.mjs beforeMCPExecution cursor" }],
+    "afterMCPExecution":    [{ "command": "node .cursor/hooks/spike-hook.mjs afterMCPExecution cursor" }],
+    "beforeReadFile":       [{ "command": "node .cursor/hooks/spike-hook.mjs beforeReadFile cursor" }],
+    "afterFileEdit":        [{ "command": "node .cursor/hooks/spike-hook.mjs afterFileEdit cursor" }],
+    "subagentStart":        [{ "command": "node .cursor/hooks/spike-hook.mjs subagentStart cursor" }],
+    "subagentStop":         [{ "command": "node .cursor/hooks/spike-hook.mjs subagentStop cursor" }],
+    "preCompact":           [{ "command": "node .cursor/hooks/spike-hook.mjs preCompact cursor" }],
+    "stop":                 [{ "command": "node .cursor/hooks/spike-hook.mjs stop cursor", "loop_limit": 2 }],
+    "afterAgentResponse":   [{ "command": "node .cursor/hooks/spike-hook.mjs afterAgentResponse cursor" }],
+    "afterAgentThought":    [{ "command": "node .cursor/hooks/spike-hook.mjs afterAgentThought cursor" }]
+  }
+}

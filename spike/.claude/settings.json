@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.cursor/hooks/spike-hook.mjs\" SessionStart claude" }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.cursor/hooks/spike-hook.mjs\" UserPromptSubmit claude" }] }],
+    "PreToolUse": [{ "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.cursor/hooks/spike-hook.mjs\" PreToolUse claude" }] }],
+    "PostToolUse": [{ "matcher": "Grep|Bash", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.cursor/hooks/spike-hook.mjs\" PostToolUse claude" }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.cursor/hooks/spike-hook.mjs\" Stop claude" }] }],
+    "PreCompact": [{ "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.cursor/hooks/spike-hook.mjs\" PreCompact claude" }] }]
+  }
+}

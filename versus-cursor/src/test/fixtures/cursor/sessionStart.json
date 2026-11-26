@@ -1,0 +1,30 @@
+{
+  "conversation_id": "5e6c1907-ac64-4fe4-9c09-651959989704",
+  "generation_id": "",
+  "model": "grok-4.7-medium",
+  "model_id": "grok-4.7",
+  "model_params": [
+    {
+      "id": "context",
+      "value": "256k"
+    },
+    {
+      "id": "reasoning_effort",
+      "value": "medium"
+    },
+    {
+      "id": "fast",
+      "value": "false"
+    }
+  ],
+  "is_background_agent": false,
+  "composer_mode": "agent",
+  "session_id": "5e6c1907-ac64-4fe4-9c09-651959989704",
+  "hook_event_name": "sessionStart",
+  "cursor_version": "3.32.4",
+  "workspace_roots": [
+    "/workspace/project"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": null
+}

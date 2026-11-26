@@ -1,0 +1,36 @@
+{
+  "conversation_id": "874ea2d3-307c-4ed3-97b6-6aa6164a5a65",
+  "generation_id": "64ea915c-8b00-4fc4-9ad6-7ac97cfd7b67",
+  "model": "grok-4.7-medium",
+  "model_id": "grok-4.7",
+  "model_params": [
+    {
+      "id": "context",
+      "value": "256k"
+    },
+    {
+      "id": "reasoning_effort",
+      "value": "medium"
+    },
+    {
+      "id": "fast",
+      "value": "false"
+    }
+  ],
+  "composer_mode": "agent",
+  "prompt": "Sem usar ferramentas: liste literalmente TODOS os tokens que começam com \"SPIKE-\" ou \"R-\" que aparecem em qualquer parte do seu contexto (system prompt, regras, mensagens, anexos). Se não houver nenhu",
+  "attachments": [
+    {
+      "type": "rule",
+      "file_path": "versus-state.mdc"
+    }
+  ],
+  "session_id": "874ea2d3-307c-4ed3-97b6-6aa6164a5a65",
+  "hook_event_name": "beforeSubmitPrompt",
+  "cursor_version": "3.32.4",
+  "workspace_roots": [
+    "/workspace/project"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": null
+}

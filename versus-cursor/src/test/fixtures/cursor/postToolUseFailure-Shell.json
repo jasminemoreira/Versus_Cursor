@@ -1,0 +1,25 @@
+{
+  "conversation_id": "874ea2d3-307c-4ed3-97b6-6aa6164a5a65",
+  "generation_id": "c06098c1-8590-4c79-a8a1-b6c1daba9d51",
+  "model": "grok-4.7",
+  "tool_name": "Shell",
+  "tool_input": {
+    "command": "ls /pasta-que-nao-existe",
+    "cwd": "",
+    "timeout": 30000
+  },
+  "error_message": "ls: cannot access '/pasta-que-nao-existe': No such file or directory",
+  "failure_type": "error",
+  "duration": 72.816,
+  "tool_use_id": "42d945a7-9fa4-4b26-a885-53d2897e6150",
+  "is_interrupt": false,
+  "cwd": "",
+  "session_id": "874ea2d3-307c-4ed3-97b6-6aa6164a5a65",
+  "hook_event_name": "postToolUseFailure",
+  "cursor_version": "3.32.4",
+  "workspace_roots": [
+    "/workspace/project"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": "/home/user/.cursor/projects/workspace-project/agent-transcripts/874ea2d3-307c-4ed3-97b6-6aa6164a5a65/874ea2d3-307c-4ed3-97b6-6aa6164a5a65.jsonl"
+}

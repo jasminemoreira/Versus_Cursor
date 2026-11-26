@@ -1,0 +1,18 @@
+{
+  "conversation_id": "874ea2d3-307c-4ed3-97b6-6aa6164a5a65",
+  "generation_id": "d93f9b03-7daa-42cd-9cff-94af7c91ad60",
+  "model": "grok-4.7",
+  "tool_name": "spike_bump_rule",
+  "tool_input": "{}",
+  "tool_use_id": "d7d20c47-0327-4213-8ea4-bcebc904678c",
+  "mcp_server_name": "versus-spike",
+  "command": "versus-spike",
+  "session_id": "874ea2d3-307c-4ed3-97b6-6aa6164a5a65",
+  "hook_event_name": "beforeMCPExecution",
+  "cursor_version": "3.32.4",
+  "workspace_roots": [
+    "/workspace/project"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": "/home/user/.cursor/projects/workspace-project/agent-transcripts/874ea2d3-307c-4ed3-97b6-6aa6164a5a65/874ea2d3-307c-4ed3-97b6-6aa6164a5a65.jsonl"
+}

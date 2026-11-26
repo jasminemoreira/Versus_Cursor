@@ -1,0 +1,18 @@
+{
+  "conversation_id": "874ea2d3-307c-4ed3-97b6-6aa6164a5a65",
+  "generation_id": "7f1f8d03-aa39-49c8-9852-3d13b372b519",
+  "model": "grok-4.7",
+  "tool_name": "Delete",
+  "tool_input": {
+    "file_path": "/workspace/project/notes/delete-me.md"
+  },
+  "tool_use_id": "call-c01364f4-0475-489a-806a-5609f66fbceb-8\nfc_dea7fd5e-f114-9cc2-8d6f-d8188b1d613b_0",
+  "session_id": "874ea2d3-307c-4ed3-97b6-6aa6164a5a65",
+  "hook_event_name": "preToolUse",
+  "cursor_version": "3.32.4",
+  "workspace_roots": [
+    "/workspace/project"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": "/home/user/.cursor/projects/workspace-project/agent-transcripts/874ea2d3-307c-4ed3-97b6-6aa6164a5a65/874ea2d3-307c-4ed3-97b6-6aa6164a5a65.jsonl"
+}

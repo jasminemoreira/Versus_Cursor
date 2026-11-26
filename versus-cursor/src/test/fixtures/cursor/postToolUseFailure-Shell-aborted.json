@@ -1,0 +1,25 @@
+{
+  "conversation_id": "adce7f3c-8dfa-49e4-890a-bf653633daa9",
+  "generation_id": "6ad05262-5a5b-4b22-898a-873b19152f62",
+  "model": "grok-4.7",
+  "tool_name": "Shell",
+  "tool_input": {
+    "command": "npm test",
+    "cwd": "",
+    "timeout": 30000
+  },
+  "error_message": "Command was aborted",
+  "failure_type": "error",
+  "duration": 53.77,
+  "tool_use_id": "256cf683-a9b5-4377-bc0f-41885d720b02",
+  "is_interrupt": true,
+  "cwd": "",
+  "session_id": "adce7f3c-8dfa-49e4-890a-bf653633daa9",
+  "hook_event_name": "postToolUseFailure",
+  "cursor_version": "3.32.4",
+  "workspace_roots": [
+    "/workspace/project"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": "/home/user/.cursor/projects/workspace-project/agent-transcripts/adce7f3c-8dfa-49e4-890a-bf653633daa9/adce7f3c-8dfa-49e4-890a-bf653633daa9.jsonl"
+}

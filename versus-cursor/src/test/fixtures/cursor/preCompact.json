@@ -1,0 +1,20 @@
+{
+  "conversation_id": "874ea2d3-307c-4ed3-97b6-6aa6164a5a65",
+  "generation_id": "fe898aec-a3b0-464a-982a-e2e4be50ffbe",
+  "model": "gemini-3.8-flash-low",
+  "trigger": "manual",
+  "context_usage_percent": 10.428515625,
+  "context_tokens": 26697,
+  "context_window_size": 256000,
+  "message_count": 56,
+  "messages_to_compact": 54,
+  "is_first_compaction": true,
+  "session_id": "874ea2d3-307c-4ed3-97b6-6aa6164a5a65",
+  "hook_event_name": "preCompact",
+  "cursor_version": "3.32.4",
+  "workspace_roots": [
+    "/workspace/project"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": "/home/user/.cursor/projects/workspace-project/agent-transcripts/874ea2d3-307c-4ed3-97b6-6aa6164a5a65/874ea2d3-307c-4ed3-97b6-6aa6164a5a65.jsonl"
+}

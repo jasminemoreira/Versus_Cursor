@@ -1,0 +1,115 @@
+{
+  "name": "versus-cursor",
+  "displayName": "Versus Cursor",
+  "description": "IACDM orchestrator for Cursor — 8-phase structured development with adversarial critique, verification gates, and safeguards that close the AI verification gap",
+  "version": "0.1.0",
+  "publisher": "JasmineMoreira",
+  "author": "Jasmine Moreira",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jasminemoreira/Versus_Cursor"
+  },
+  "bugs": {
+    "url": "https://github.com/jasminemoreira/Versus_Cursor/issues"
+  },
+  "homepage": "https://github.com/jasminemoreira/Versus_Cursor#readme",
+  "keywords": [
+    "ai",
+    "agent",
+    "methodology",
+    "convergence",
+    "cursor",
+    "mcp",
+    "safeguards",
+    "architecture",
+    "code-quality"
+  ],
+  "engines": {
+    "vscode": "^1.85.0",
+    "node": ">=18.0.0"
+  },
+  "categories": [
+    "Other",
+    "Machine Learning"
+  ],
+  "icon": "icon.png",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "versus-cursor",
+          "title": "Versus Cursor",
+          "icon": "$(layers)"
+        }
+      ]
+    },
+    "views": {
+      "versus-cursor": [
+        {
+          "id": "versus-cursor.phaseView",
+          "name": "Methodology State"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "versus-cursor.initProject",
+        "title": "Versus Cursor: Initialize Project"
+      },
+      {
+        "command": "versus-cursor.refreshView",
+        "title": "Versus Cursor: Refresh Sidebar"
+      },
+      {
+        "command": "versus-cursor.removeClaudeHooks",
+        "title": "Versus Cursor: Remove Versus Claude hooks"
+      },
+      {
+        "command": "versus-cursor.writeCliMcpJson",
+        "title": "Versus Cursor: Write mcp.json for the CLI"
+      },
+      {
+        "command": "versus-cursor.openMcpSettings",
+        "title": "Versus Cursor: Open MCP Settings"
+      }
+    ],
+    "configuration": {
+      "title": "Versus Cursor",
+      "properties": {
+        "versus-cursor.writeProjectMcpJson": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also write the Versus MCP server to the project .cursor/mcp.json, for the Cursor CLI (agent). In the IDE the extension registers the server itself (extension-versus-cursor); keep the project entry turned off there to avoid duplicate tools."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "pretest": "node scripts/bundle.mjs",
+    "compile": "tsc -p ./",
+    "compile:mcp": "tsc -p ./tsconfig.mcp.json",
+    "watch": "tsc -watch -p ./",
+    "bundle": "node scripts/bundle.mjs",
+    "clean": "node -e \"require('fs').rmSync('out', { recursive: true, force: true })\"",
+    "build": "npm run clean && npm run compile && npm run compile:mcp && npm run bundle",
+    "lint": "eslint src",
+    "test": "node ./out/test/engine.test.js && node ./out/test/hook-io.test.js && node ./out/test/setup.test.js && node ./out/test/mcp.test.js",
+    "test:e2e": "node scripts/e2e-cli.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.27.3",
+    "eslint": "^9.0.0",
+    "typescript": "^5.4.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0"
+  }
+}

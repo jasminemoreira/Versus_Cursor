@@ -330,7 +330,7 @@ export function activate(context: vscode.ExtensionContext) {
     // redeploy .versus/ in already-open windows, so offer the reload that does.
     context.subscriptions.push(
       vscode.extensions.onDidChange(() => {
-        const installed = vscode.extensions.getExtension("JasmineMoreira.versus-cursor")?.packageJSON?.version;
+        const installed = vscode.extensions.getExtension(context.extension.id)?.packageJSON?.version;
         if (installed && installed !== VERSUS_VERSION && fs.existsSync(statePath)) {
           vscode.window
             .showWarningMessage(

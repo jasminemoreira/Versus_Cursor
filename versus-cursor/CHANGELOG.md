@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.1.0] - não lançada
+## [0.1.0] - 2026-11-26
 
 Port do Versus Claude para o Cursor. Plano em `../PLANO.md`; medições em `../spike/RESULTADOS.md`.
 
@@ -126,5 +126,10 @@ Port do Versus Claude para o Cursor. Plano em `../PLANO.md`; medições em `../s
 
 **Etapa 6 concluída.**
 
+### Etapa 7: publicação
+- **Publicado no Open VSX como `jmoreira.versus-cursor` 0.1.0** (https://open-vsx.org/extension/jmoreira/versus-cursor).
+- O publisher passou de `JasmineMoreira` para **`jmoreira`**. Com `JasmineMoreira`, o mesmo nome do publisher no marketplace da Microsoft, a publicação foi aceita mas ficou retida, sem aparecer na API pública por vários minutos. Ela foi removida com `ovsx unpublish`. Com `jmoreira`, a extensão apareceu em ~80 s.
+- O aviso de "versão instalada ≠ versão em execução" usa `context.extension.id` em vez de um ID fixo no código.
+
 ### Identificadores
-- Identificadores renomeados: `versus-claude` → `versus-cursor`, "Versus Claude" → "Versus Cursor". Esses nomes estão nos ids de comando/view, no nome do servidor MCP e nos textos.
+- Identificadores renomeados: `versus-claude` → `versus-cursor`, "Versus Claude" → "Versus Cursor". Publisher: `jmoreira` (Etapa 7). Esses nomes estão nos ids de comando/view, no nome do servidor MCP e nos textos.

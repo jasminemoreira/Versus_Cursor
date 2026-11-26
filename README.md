@@ -213,7 +213,11 @@ The IACDM methodology demands strict instruction following, reliable MCP tool ca
 ## Installation
 
 ### From Open VSX
-Coming soon: search for **"Versus Cursor"** in Cursor's Extensions view.
+[**jmoreira.versus-cursor** on Open VSX](https://open-vsx.org/extension/jmoreira/versus-cursor) — search for **"Versus Cursor"** in Cursor's Extensions view, or:
+```bash
+cursor --install-extension jmoreira.versus-cursor
+```
+(A new version can take a while to show up inside Cursor: Cursor's marketplace proxy scans it after Open VSX does.)
 
 ### From a VSIX
 ```bash

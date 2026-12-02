@@ -55,6 +55,28 @@ function run(cmd: string, args: string[], cwd: string): { ok: boolean; output: s
 export interface StopReport { kind: "block" | "warn" | "pass"; text: string }
 
 /** Runs the checks the project's toolchain offers and says what to do with the result. */
+/**
+ * Where to run a Python tool from: the project's virtualenv first (`.venv/`, `venv/`,
+ * then `$VIRTUAL_ENV`), the PATH last. Undefined when it is nowhere. The hook does not
+ * run inside the project's activated environment, so a `which`-only lookup missed every
+ * tool installed in a venv, and a project with pytest + ruff there was reported as having
+ * "No type-checker, linter, or test suite". Returned quoted when the path has spaces
+ * (run() goes through a shell).
+ */
+function findPythonTool(name: string, workspacePath: string): string | undefined {
+  const fs = require("fs");
+  const path = require("path");
+  const win = process.platform === "win32";
+  const envs = [path.join(workspacePath, ".venv"), path.join(workspacePath, "venv"), process.env.VIRTUAL_ENV]
+    .filter((d): d is string => !!d);
+  for (const env of envs) {
+    const p = path.join(env, win ? "Scripts" : "bin", win ? `${name}.exe` : name);
+    if (fs.existsSync(p)) return /\s/.test(p) ? `"${p}"` : p;
+  }
+  const onPath = spawnSync(win ? "where" : "which", [name], { encoding: "utf-8", shell: true });
+  return onPath.status === 0 ? name : undefined;
+}
+
 export function verify(workspace: string): StopReport {
   startedAt = Date.now();
   timedOut.length = 0;
@@ -98,7 +120,7 @@ export function verify(workspace: string): StopReport {
 
     if (mypyConf || mypyInPyproject) {
       checksRun++;
-      const r = run("mypy", ["."], workspace);
+      const r = run(findPythonTool("mypy", workspace) ?? "mypy", ["."], workspace);
       if (!r.ok) {
         const lines = r.output.split("\n").slice(0, 30).join("\n");
         errors.push(`MYPY FAILED:\n${lines}`);
@@ -106,10 +128,10 @@ export function verify(workspace: string): StopReport {
     }
 
     // ruff
-    const ruffCheck = spawnSync("which", ["ruff"], { encoding: "utf-8", shell: true });
-    if (ruffCheck.status === 0) {
+    const ruff = findPythonTool("ruff", workspace);
+    if (ruff) {
       checksRun++;
-      const r = run("ruff", ["check", "."], workspace);
+      const r = run(ruff, ["check", "."], workspace);
       if (!r.ok) {
         const lines = r.output.split("\n").slice(0, 30).join("\n");
         errors.push(`RUFF FAILED:\n${lines}`);
@@ -128,31 +150,30 @@ export function verify(workspace: string): StopReport {
   }
 
   // --- Test suite ---
-  let testRunner = "";
+  let testRunner: string[] = []; // [executable, ...args]: the executable may be a venv path
   if (fs.existsSync(path.join(workspace, "package.json"))) {
     try {
       const pkg = JSON.parse(fs.readFileSync(path.join(workspace, "package.json"), "utf-8"));
       const testScript = pkg?.scripts?.test || "";
       if (testScript && !testScript.includes("no test specified")) {
-        testRunner = "npm test";
+        testRunner = ["npm", "test"];
       }
     } catch { /* ignore */ }
   } else if (hasPython) {
-    const pytestCheck = spawnSync("which", ["pytest"], { encoding: "utf-8", shell: true });
-    if (pytestCheck.status === 0) {
-      testRunner = "pytest --tb=short -q";
+    const pytest = findPythonTool("pytest", workspace);
+    if (pytest) {
+      testRunner = [pytest, "--tb=short", "-q"];
     }
   } else if (fs.existsSync(path.join(workspace, "Cargo.toml"))) {
-    testRunner = "cargo test";
+    testRunner = ["cargo", "test"];
   }
 
-  if (testRunner) {
+  if (testRunner.length) {
     checksRun++;
-    const parts = testRunner.split(" ");
-    const r = run(parts[0], parts.slice(1), workspace);
+    const r = run(testRunner[0], testRunner.slice(1), workspace);
     if (!r.ok) {
       const lines = r.output.split("\n").slice(-30).join("\n");
-      errors.push(`TESTS FAILED (${testRunner}):\n${lines}`);
+      errors.push(`TESTS FAILED (${testRunner.join(" ")}):\n${lines}`);
     }
   }
 

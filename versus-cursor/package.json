@@ -2,7 +2,7 @@
   "name": "versus-cursor",
   "displayName": "Versus Cursor",
   "description": "IACDM orchestrator for Cursor — 8-phase structured development with adversarial critique, verification gates, and safeguards that close the AI verification gap",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "jmoreira",
   "author": "Jasmine Moreira",
   "license": "MIT",

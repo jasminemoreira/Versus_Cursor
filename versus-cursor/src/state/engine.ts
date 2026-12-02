@@ -5,7 +5,7 @@ import * as path from "path";
 import { randomUUID, createHash } from "crypto";
 import { VERSUS_VERSION } from "../version";
 import { syncStateRule } from "../cursor/state-rule";
-import { parseShell, TEST_COMMAND_PATTERNS, loadExtraTestPatterns } from "../shell/shell-parse";
+import { parseShell, TEST_COMMAND_PATTERNS, loadExtraTestPatterns, segmentMatchesTest } from "../shell/shell-parse";
 import {
   PhaseState,
   Decision,
@@ -1216,7 +1216,7 @@ export class StateEngine {
   private normalizeCommandPattern(cmd: string): string {
     const patterns = [...TEST_COMMAND_PATTERNS, ...loadExtraTestPatterns(this.workspacePath)];
     for (const seg of parseShell(cmd)) {
-      if (!patterns.some((p) => p.test(seg.words.join(" ")))) continue;
+      if (!segmentMatchesTest(seg.words, patterns)) continue;
       const kept = seg.words.filter((w) => w !== "--" && !/^--?[\w-]+(=.*)?$/.test(w)).map((w) => w.toLowerCase());
       return kept.join(" ").slice(0, 80);
     }

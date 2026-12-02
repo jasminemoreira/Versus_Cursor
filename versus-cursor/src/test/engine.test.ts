@@ -2029,6 +2029,41 @@ test("stop-verify: after a followup (loop_count > 0) it lets the agent stop — 
   assert.deepStrictEqual(JSON.parse(runHook("stop-verify", cursorPayload("stop", { status: "aborted" })).stdout), {}, "an aborted turn is not a 'done'");
 });
 
+test("0.1.1: a runner called through a path is a test run (virtualenv, node_modules/.bin)", () => {
+  // e-kbe (Versus Claude): 324 tests green through .venv/bin/pytest, lastTestOutcome stayed null.
+  assert.ok(isTestCommand(".venv/bin/pytest -q"));
+  assert.ok(isTestCommand(".venv/bin/python -m pytest tests/"));
+  assert.ok(isTestCommand("/home/u/proj/.venv/bin/python3.12 -m pytest"));
+  assert.ok(isTestCommand("cd sub && ../.venv/bin/pytest; echo \"VERSUS_TEST_EXIT=$?\""));
+  assert.ok(isTestCommand("C:/proj/.venv/Scripts/pytest.exe -q"));
+  assert.ok(isTestCommand("node_modules/.bin/jest --ci"));
+  assert.ok(isTestCommand("./gradlew test"), "patterns that already allowed ./ still match");
+  // A path does not make anything a runner: the NAME still has to be one.
+  assert.strictEqual(isTestCommand(".venv/bin/pip install pytest"), false);
+  assert.strictEqual(isTestCommand("/usr/bin/cat pytest.ini"), false);
+  assert.strictEqual(isTestCommand(".venv/bin/ruff check ."), false);
+});
+
+test("0.1.1: Stop finds pytest in the project's .venv, not only on the PATH", () => {
+  if (process.platform === "win32") return; // the fake runner below is a POSIX script
+  toPhase5();
+  const bin = path.join(workspace, ".venv", "bin");
+  fs.mkdirSync(bin, { recursive: true });
+  fs.writeFileSync(path.join(workspace, "pyproject.toml"), "[project]\nname = 'x'\n");
+  const pytest = path.join(bin, "pytest");
+  try {
+    fs.writeFileSync(pytest, "#!/bin/sh\necho '1 failed'\nexit 1\n", { mode: 0o755 });
+    const o = assertCursorContract(runHook("stop-verify", cursorPayload("stop")).stdout, "stop");
+    assert.ok(String(o.followup_message).includes(".venv/bin/pytest"), "a failing venv suite must send the agent back, naming the runner");
+    fs.writeFileSync(pytest, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    const p = runHook("stop-verify", cursorPayload("stop")).stdout;
+    assert.ok(!p.includes("No type-checker"), "a green venv suite is a verification, not an absence");
+  } finally {
+    fs.rmSync(path.join(workspace, ".venv"), { recursive: true, force: true });
+    fs.rmSync(path.join(workspace, "pyproject.toml"), { force: true });
+  }
+});
+
 test("stop-verify: a warning goes to the PERSON (notices), not to the model", () => {
   toPhase5();
   const r = runHook("stop-verify", cursorPayload("stop"));

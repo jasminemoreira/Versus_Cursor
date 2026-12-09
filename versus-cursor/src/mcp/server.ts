@@ -15,7 +15,7 @@ import { VERSUS_VERSION } from "../version";
 import * as fs from "fs";
 import * as path from "path";
 import { ALL_TOOLS, handleToolCall } from "./tools/index";
-import { Elicitor } from "./tools/ask-tools";
+import { ASK_USER_TIMEOUT_MS, Elicitor } from "./tools/ask-tools";
 import { recordServerStart, rootPaths, projectRoot } from "../cursor/mcp-health";
 
 function getWorkspacePath(): string {
@@ -56,7 +56,7 @@ async function main() {
     // Cast at the adapter: the tool describes its form with a plain object so it stays testable
     // without the SDK; the client validates the schema anyway.
     elicit: (params) =>
-      server.elicitInput({ ...params, mode: "form" } as Parameters<typeof server.elicitInput>[0]) as ReturnType<Elicitor["elicit"]>,
+      server.elicitInput({ ...params, mode: "form" } as Parameters<typeof server.elicitInput>[0], { timeout: ASK_USER_TIMEOUT_MS }) as ReturnType<Elicitor["elicit"]>,
   };
 
   // What the client offered, on disk: whether questions reach a person through a form or end

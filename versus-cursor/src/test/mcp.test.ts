@@ -7,7 +7,7 @@ import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
 import { spawn } from "child_process";
-import { Elicitor, handleAskUser, OTHER_OPTION, ELICITATION_UNAVAILABLE } from "../mcp/tools/ask-tools";
+import { ASK_USER_TIMEOUT_MS, Elicitor, handleAskUser, OTHER_OPTION, ELICITATION_UNAVAILABLE } from "../mcp/tools/ask-tools";
 import { ALL_TOOLS, handleToolCall } from "../mcp/tools/index";
 import { getPhaseGuidanceText } from "../rules/full-guidance";
 import { StateEngine } from "../state/engine";
@@ -90,6 +90,27 @@ test("Other → ask again without options; decline/cancel/empty never become an 
   }
   const empty = JSON.parse(await handleAskUser(fakeElicitor({ action: "accept", content: {} }).e, { question: "Q?", options: ["a"] }));
   assert.strictEqual(empty.status, "empty");
+});
+
+test("0.1.2: a form that expires is a timeout, not a refusal; the model is told not to rush the user", async () => {
+  const expired: Elicitor = {
+    supportsElicitation: () => true,
+    elicit: async () => { throw Object.assign(new Error("MCP error -32001: Request timed out"), { code: -32001 }); },
+  };
+  const r = JSON.parse(await handleAskUser(expired, { question: "Q?", options: ["a"] }));
+  assert.strictEqual(r.status, "timeout");
+  assert.strictEqual(r.question, "Q?", "the question comes back so it can be asked again in chat");
+  assert.ok(r.instruction.includes("Do NOT re-ask with fewer or simpler options"));
+  const broken: Elicitor = { supportsElicitation: () => true, elicit: async () => { throw new Error("connection closed"); } };
+  const b = JSON.parse(await handleAskUser(broken, { question: "Q?" }));
+  assert.strictEqual(b.status, "error");
+  assert.ok(b.instruction.includes("in chat"));
+});
+
+test("0.1.2: the form waits for the person, not for the SDK's 60 s request default", () => {
+  assert.ok(ASK_USER_TIMEOUT_MS >= 10 * 60_000, "typing an answer in your own words takes minutes");
+  const src = fs.readFileSync(path.join(__dirname, "..", "..", "src", "mcp", "server.ts"), "utf-8");
+  assert.ok(/elicitInput\([^;]*\{ timeout: ASK_USER_TIMEOUT_MS \}\)/.test(src), "server.ts must pass the timeout to elicitInput");
 });
 
 test("a host without elicitation: a plain fallback instruction, no form", async () => {

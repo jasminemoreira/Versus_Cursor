@@ -434,6 +434,26 @@ Rules: every finding gets a **unique id in this project** (P-01, A-03, … — u
 
 \`advance_phase()\` to Phase 3 is BLOCKED until the file exists AND contains findings rows with ids (the engine checks the form, not whether the findings are real or the \`duplica\` marks honest — that stays your and the user's judgment). The engine now ALSO checks the \`lens\` column of every finding: it must be one of the 19 canonical names (case and the spacing around \`/\` are tolerated; abbreviations and translations are not), or the literal \`NENHUMA\` for a finding that fit no lens — and a conditional lens must have been declared for that finding's iteration via record_activated_lenses. A row with \`Sustainability\` instead of \`Sustainability / Proportionality\`, or a lens not activated for its round, blocks the advance and names the row. The \`severity\` column is checked the same way: exactly one of 🔴 / 🟡 / 🟢 (a trailing word is fine, "high" or "P1" or an empty cell is not) — Phase 6 traces every 🔴 to a test, so it must be machine-readable.
 
+### Iteration 2+ of the 2↔3 loop: blind pass FIRST, then review what was resolved (MANDATORY):
+The matrix keeps every earlier round — its findings and, in each \`### Resoluções\` table, what Phase 3 did about them. Use that history in a fixed order, so it catches regressions without anchoring the critique:
+
+1. **Blind pass.** Apply the lenses to V(N) as if it were new: generate the failure scenarios from the CURRENT architecture and the lens questions, and write them as the \`## Iteração N — V(N)\` findings. Do NOT open the earlier sections before this pass is written — reading old findings first turns the critique into confirming them, and the exclusive contribution each lens makes stops being measurable. A defect you find again is a new row with a new id.
+2. **Review.** Then read the earlier \`### Resoluções\` tables and re-check, against V(N), every finding marked \`resolvido\`. Under the same \`## Iteração N\` section write:
+
+\`\`\`
+### Revisão — resoluções anteriores contra V(N)
+
+| id   | status            | evidence |
+|------|-------------------|----------|
+| P-01 | mantido           | V(2) M-01 still uses prepared statements |
+| A-03 | regrediu → A-11   | the new search module imports ui again |
+| P-05 | obsoleto          | module export removed in V(2) |
+\`\`\`
+
+   \`mantido\` = the fix still holds in V(N); \`regrediu → <id>\` = it came back — record it as a NEW finding of this iteration (the blind pass may already have it) and cite that id, so Phase 3 resolves it and Phase 6 traces it; \`obsoleto\` = the module or premise no longer exists. A finding closed as \`regrediu\` or \`obsoleto\` is not asked again in later rounds. Findings \`aceito\`/\`adiado\` were never claimed fixed — they need no review.
+
+\`advance_phase()\` to Phase 3 is BLOCKED in iteration 2+ until every finding resolved in an earlier round has a review row, and every \`regrediu\` cites a finding id of this iteration. The engine checks that the review exists — not that it came after the blind pass; that order is yours to keep.
+
 ### Concentration analysis (MANDATORY after the matrix) (⚠️ MUST DISPLAY analysis in chat):
 - **Concentration by module:** Module with findings across ALL lenses → probably poorly conceived → requires REDESIGN, not patch.
 - **Concentration by lens:** Lens with findings across ALL modules → SYSTEMIC failure (e.g.: no parameter has a reference, no module testable in isolation).
@@ -470,6 +490,21 @@ Trade-offs resolved by the HUMAN OPERATOR (S2: stopping criterion is the user's)
 ### Step 0 — Read the persisted coverage matrix (MANDATORY, before addressing anything):
 Read \`specs/design/coverage-matrix.md\` — the findings table Phase 2 wrote. Do NOT work from memory of the chat. Address the 🔴 criticals and 🟡 important findings **by id**, row by row: when you resolve P-01, say so and how. Findings marked \`duplica:\` are the same defect seen twice — resolve the defect once. This is the asset being acted on, not just stored, and referencing findings by id is what keeps the audit trail honest (a later post-mortem can check whether P-01 was actually addressed).
 
+### Persist each answer in the matrix (MANDATORY — BLOCKS leaving Phase 3):
+Under the iteration's \`## Iteração N — V(N)\` section of \`specs/design/coverage-matrix.md\`, append:
+
+\`\`\`
+### Resoluções — V(N) → V(N+1)
+
+| id   | status    | how |
+|------|-----------|-----|
+| P-01 | resolvido | auth uses prepared statements (V(N+1) M-01) |
+| A-03 | aceito    | cycle kept for v1 — record_decision, approved by the user |
+| R-02 | adiado    | retry policy deferred to v2 — record_decision |
+\`\`\`
+
+One row per 🔴 and 🟡 finding of THIS iteration (a \`duplica:\` row is answered by its original; 🟢 rows are optional). Status: \`resolvido\` (the design change that removes it), \`aceito\` (kept, with the justification in record_decision), \`adiado\` (deferred, with record_decision). The answer has to live in the file, not in the chat: the next critique round re-checks every \`resolvido\` against V(N+1), and Phase 6 traces every 🔴 to a test. \`advance_phase()\` out of Phase 3 — to Phase 4, or back to Phase 2 — is BLOCKED until every 🔴/🟡 of the iteration has a row with one of these statuses.
+
 ### Updating the architecture doc: APPEND V(N+1), never overwrite V(N).
 Add a new \`## V(N+1)\` section to \`specs/technical/architecture.md\`, with its own module
 table — do NOT replace the previous one. The Phase 2↔3 loop critiques a DIFFERENT architecture
@@ -493,7 +528,7 @@ version; the last section is the current one. Carry over the \`T-xx\` test promi
 **Step 1 — Compute (AI does this):**
 - Compare V(N) architecture with V(N+1): count modules added, removed, or significantly restructured
 - Structural change % = (modules changed / total modules) × 100
-- Count remaining 🔴 criticals from the Phase 2 matrix that were NOT resolved
+- Count remaining 🔴 criticals from the Phase 2 matrix that were NOT resolved (rows of this iteration's \`### Resoluções\` not marked \`resolvido\`)
 
 **Step 2 — Present (⚠️ MUST DISPLAY in chat):**
 Show the computed values AND the reference table:

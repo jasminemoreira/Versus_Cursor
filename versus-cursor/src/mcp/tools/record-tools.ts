@@ -237,7 +237,12 @@ export function handleRecordActivatedLenses(
     _nextAction:
       "Lens set on record for this iteration. Now apply EVERY universal lens plus these conditional ones " +
       "to EVERY module, then write the findings table to specs/design/coverage-matrix.md — head it with " +
-      `## Iteração ${r.value.iteration} — V(${r.value.againstVersion}).`,
+      `## Iteração ${r.value.iteration} — V(${r.value.againstVersion}).` +
+      (r.value.iteration >= 2
+        ? ` This is round ${r.value.iteration}: write the blind lens pass on V(${r.value.againstVersion}) FIRST, without opening the ` +
+          "earlier sections; THEN add '### Revisão — resoluções anteriores contra V(N)' re-checking every finding an earlier " +
+          "'### Resoluções' table marked resolvido (mantido / regrediu → <new id> / obsoleto). 2→3 is blocked without it."
+        : ""),
   });
 }
 

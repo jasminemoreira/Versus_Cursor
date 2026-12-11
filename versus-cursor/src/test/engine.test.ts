@@ -255,14 +255,20 @@ test("advancePhase blocks invalid transition (0→2)", () => {
 });
 
 /** Writes a valid coverage findings table (per-finding ids) so Phase 2 can advance. */
-function writeCoverageMatrix(ws: string): void {
+function writeCoverageMatrix(ws: string, opts: { resolutions?: boolean } = {}): void {
   const content =
     "# Coverage Matrix\n\n" +
     "| id | module | lens | severity | description |\n" +
     "|------|--------|------|----------|-------------|\n" +
     "| P-01 | auth | Security | 🔴 | login builds SQL by string concat → injection |\n" +
     "| A-03 | auth | Architectural | 🟡 | auth imports ui for its toast → cycle |\n" +
-    "| P-02 | ui   | Security | 🔴 | stored XSS via unescaped comment body |\n";
+    "| P-02 | ui   | Security | 🔴 | stored XSS via unescaped comment body |\n" +
+    // Phase 3's answers (0.2.0) — a completed 2↔3 round leaves them in the same file.
+    (opts.resolutions === false ? "" :
+      "\n### Resoluções — V(1) → V(2)\n\n| id | status | how |\n|---|---|---|\n" +
+      "| P-01 | resolvido | prepared statements in auth |\n" +
+      "| A-03 | aceito | toast moved behind an event; cycle accepted for v1 |\n" +
+      "| P-02 | resolvido | comment body escaped at render |\n");
   fs.writeFileSync(path.join(ws, "specs", "design", "coverage-matrix.md"), content);
 }
 
@@ -372,6 +378,157 @@ test("after a loop, the 3→4 gate re-requires Phase 3 (no stale iteration-1 sta
   assert.strictEqual(engine.advancePhase(4).ok, true, "…and passes once Phase 3 is redone");
 });
 
+// --- Resolutions and review in the 2↔3 loop (0.2.0) ---
+
+const HDR = "| id | module | lens | severity | description |\n|---|---|---|---|---|\n";
+const ITER1 =
+  "# Coverage Matrix\n\n## Iteração 1 — V(1)\n\n" + HDR +
+  "| P-01 | auth | Security | 🔴 | login builds SQL by string concat |\n" +
+  "| A-03 | auth | Architectural | 🟡 | auth imports ui → cycle |\n" +
+  "| A-04 | ui | Architectural | 🟡 | duplica: A-03 — same cycle seen from ui |\n" +
+  "| P-02 | ui | Security | 🟢 | verbose error page |\n";
+const RES1 =
+  "\n### Resoluções — V(1) → V(2)\n\n| id | status | how |\n|---|---|---|\n" +
+  "| P-01 | resolvido | prepared statements |\n" +
+  "| A-03 | aceito | cycle accepted for v1, record_decision |\n";
+const ITER2 = "\n## Iteração 2 — V(2)\n\n" + HDR + "| P-09 | ui | Security | 🔴 | search builds SQL by concat again |\n";
+const RES2 = "\n### Resoluções — V(2) → V(3)\n\n| id | status | how |\n|---|---|---|\n| P-09 | resolvido | shared query builder |\n";
+const rev2 = (status: string) =>
+  "\n### Revisão — resoluções anteriores contra V(2)\n\n| id | status | evidence |\n|---|---|---|\n" +
+  `| P-01 | ${status} | checked M-01 in V(2) |\n`;
+
+function toPhase2Loop() {
+  engine.initProject("Test", "Desc");
+  engine.updateScore(95, makeFullBreakdown(95));
+  for (const c of engine.getExitCriteriaWithDefs(0)) engine.markExitCriterion(0, c.criterion, true);
+  engine.advancePhase(1);
+  for (const c of engine.getExitCriteriaWithDefs(1)) engine.markExitCriterion(1, c.criterion, true);
+  writeArchitectureDoc(workspace);
+  assert.ok(engine.advancePhase(2).ok, "fixture reaches Phase 2");
+}
+function stampPhase(p: number) {
+  for (const c of engine.getExitCriteriaWithDefs(p)) engine.markExitCriterion(p, c.criterion, true);
+  if (p === 2) recordLenses();
+}
+function errorsOf(r: ReturnType<StateEngine["advancePhase"]>): string {
+  return r.ok ? "" : r.error.missingCriteria.join("\n");
+}
+
+test("resolution and review rows are not read as findings (2→3 passes, no lens/module drift)", () => {
+  toPhase2Loop();
+  stampPhase(2);
+  writeMatrix(ITER1 + RES1);
+  const r = engine.advancePhase(3);
+  assert.ok(r.ok, "a matrix with a Resoluções table must pass 2→3: " + errorsOf(r));
+});
+
+test("leaving Phase 3 forward (3→4) needs a resolution row per 🔴/🟡 of the iteration", () => {
+  toPhase2Loop();
+  stampPhase(2);
+  writeMatrix(ITER1);
+  assert.ok(engine.advancePhase(3).ok);
+  stampPhase(3);
+  approve(3);
+  const r = engine.advancePhase(4);
+  assert.strictEqual(r.ok, false, "no Resoluções table → blocked");
+  const msg = errorsOf(r);
+  assert.ok(/P-01/.test(msg) && /A-03/.test(msg), "names the unanswered 🔴 and 🟡: " + msg);
+  assert.ok(!/A-04/.test(msg), "a duplicate is answered by its original");
+  assert.ok(!/P-02/.test(msg), "🟢 needs no row");
+  writeMatrix(ITER1 + RES1);
+  const ok = engine.advancePhase(4);
+  assert.ok(ok.ok, "passes once every 🔴/🟡 has a row: " + errorsOf(ok));
+});
+
+test("leaving Phase 3 backward (3→2 loop) also needs the resolutions", () => {
+  toPhase2Loop();
+  stampPhase(2);
+  writeMatrix(ITER1);
+  engine.advancePhase(3);
+  stampPhase(3);
+  assert.strictEqual(engine.advancePhase(2).ok, false, "the loop-back carries the answers into the next critique");
+  writeMatrix(ITER1 + RES1);
+  assert.ok(engine.advancePhase(2).ok);
+});
+
+test("a resolution status outside resolvido/aceito/adiado blocks; English synonyms pass", () => {
+  toPhase2Loop();
+  stampPhase(2);
+  writeMatrix(ITER1);
+  engine.advancePhase(3);
+  stampPhase(3);
+  approve(3);
+  writeMatrix(ITER1 + RES1.replace("| resolvido |", "| feito |"));
+  const r = engine.advancePhase(4);
+  assert.strictEqual(r.ok, false);
+  assert.ok(/P-01.*feito/.test(errorsOf(r)), errorsOf(r));
+  writeMatrix(ITER1 + RES1.replace("| resolvido |", "| Resolved ✅ |"));
+  assert.ok(engine.advancePhase(4).ok, "decoration and English are tolerated");
+});
+
+test("iteration 2: 2→3 needs a Revisão row for each finding resolved earlier", () => {
+  toPhase2Loop();
+  stampPhase(2);
+  writeMatrix(ITER1 + RES1);
+  engine.advancePhase(3);
+  stampPhase(3);
+  assert.ok(engine.advancePhase(2).ok, "loop back to iteration 2");
+  stampPhase(2);
+  writeMatrix(ITER1 + RES1 + ITER2);
+  const r = engine.advancePhase(3);
+  assert.strictEqual(r.ok, false, "no review of the resolved P-01 → blocked");
+  const msg = errorsOf(r);
+  assert.ok(/review/.test(msg) && /P-01/.test(msg), msg);
+  assert.ok(!/\bA-03\b/.test(msg), "an ACCEPTED finding is not re-checked — it was never claimed fixed");
+  writeMatrix(ITER1 + RES1 + ITER2 + rev2("mantido"));
+  const ok = engine.advancePhase(3);
+  assert.ok(ok.ok, "mantido passes: " + errorsOf(ok));
+});
+
+test("iteration 2: 'regrediu' must cite the new finding that records the regression", () => {
+  toPhase2Loop();
+  stampPhase(2);
+  writeMatrix(ITER1 + RES1);
+  engine.advancePhase(3);
+  stampPhase(3);
+  engine.advancePhase(2);
+  stampPhase(2);
+  writeMatrix(ITER1 + RES1 + ITER2 + rev2("regrediu"));
+  const r = engine.advancePhase(3);
+  assert.strictEqual(r.ok, false);
+  assert.ok(/regrediu but names no finding/.test(errorsOf(r)), errorsOf(r));
+  writeMatrix(ITER1 + RES1 + ITER2 + rev2("regrediu → P-01"));
+  assert.strictEqual(engine.advancePhase(3).ok, false, "citing the OLD id is not a new finding");
+  writeMatrix(ITER1 + RES1 + ITER2 + rev2("regrediu → P-09"));
+  const ok = engine.advancePhase(3);
+  assert.ok(ok.ok, "cites P-09 of iteration 2: " + errorsOf(ok));
+});
+
+test("iteration 3: a finding already found regrediu/obsoleto is not asked again", () => {
+  toPhase2Loop();
+  stampPhase(2); writeMatrix(ITER1 + RES1); engine.advancePhase(3);
+  stampPhase(3); engine.advancePhase(2);
+  stampPhase(2); writeMatrix(ITER1 + RES1 + ITER2 + rev2("obsoleto")); assert.ok(engine.advancePhase(3).ok);
+  stampPhase(3);
+  writeMatrix(ITER1 + RES1 + ITER2 + rev2("obsoleto") + RES2);
+  assert.ok(engine.advancePhase(2).ok, "loop to iteration 3");
+  stampPhase(2);
+  const ITER3 = "\n## Iteração 3 — V(3)\n\n" + HDR + "| P-10 | auth | Security | 🟡 | token in log |\n";
+  writeMatrix(ITER1 + RES1 + ITER2 + rev2("obsoleto") + RES2 + ITER3);
+  const r = engine.advancePhase(3);
+  assert.strictEqual(r.ok, false, "P-09 (resolved in iteration 2) must be reviewed");
+  assert.ok(/P-09/.test(errorsOf(r)) && !/P-01/.test(errorsOf(r)), "P-01 was closed as obsoleto: " + errorsOf(r));
+});
+
+test("a matrix without Iteração headers does not engage the review gate (legacy)", () => {
+  toPhase2Loop();
+  stampPhase(2); writeCoverageMatrix(workspace); engine.advancePhase(3);
+  stampPhase(3); assert.ok(engine.advancePhase(2).ok);
+  stampPhase(2); writeCoverageMatrix(workspace);
+  const r = engine.advancePhase(3);
+  assert.ok(r.ok, "headerless: no way to tell earlier from current, never over-block: " + errorsOf(r));
+});
+
 // --- Iterations ---
 
 test("startIteration increments counter", () => {
@@ -461,6 +618,13 @@ test("P2 critical terms present", () => {
   for (const lens of ["Assumptions", "Architectural", "Implementability", "Scientific", "Security", "Performance", "Regulatory"]) {
     assertPresent(lens, `universal lens "${lens}" must be named`);
   }
+});
+
+test("2↔3 history terms present (blind pass, review, resolutions — 0.2.0)", () => {
+  assertPresent("Blind pass", "iteration 2+ critiques V(N) before reading the history");
+  assertPresent("### Revisão — resoluções anteriores contra V(N)", "the review table the 2→3 gate reads");
+  assertPresent("### Resoluções — V(N) → V(N+1)", "the resolutions table the Phase 3 exit gate reads");
+  assertPresent("regrediu → <id>", "a regression cites the new finding");
 });
 
 test("P2 lens table renders from lenses.ts — names, questions and triggers survive", () => {
@@ -681,7 +845,7 @@ test("countArtifactRows counts finding rows, not grid rows", () => {
   const pat = "\\|\\s*[A-Za-z]{1,4}-\\d+\\s*\\|";
   writeSeverityGrid(workspace);
   assert.strictEqual(engine.countArtifactRows("design/coverage-matrix.md", pat), 0);
-  writeCoverageMatrix(workspace);
+  writeCoverageMatrix(workspace, { resolutions: false });
   assert.strictEqual(engine.countArtifactRows("design/coverage-matrix.md", pat), 3);
 });
 
